@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CJFS Free Fire Top-Up (SG)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+        .container { max-width: 500px; margin: auto; background: #1e293b; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+        h2 { text-align: center; color: #38bdf8; margin-top: 0; }
+        .step { margin-bottom: 20px; background: #334155; padding: 15px; border-radius: 8px; }
+        .step h3 { margin-top: 0; font-size: 16px; color: #fbbf24; }
+        input { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; font-size: 15px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .pkg { background: #0f172a; border: 2px solid #475569; padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .pkg.active { border-color: #38bdf8; background: #0284c733; }
+        .pkg-price { color: #4ade80; font-weight: bold; margin-top: 4px; }
+        .qr-box { text-align: center; }
+        .qr-box img { max-width: 220px; border-radius: 10px; border: 3px solid white; margin: 10px 0; }
+        button { width: 100%; padding: 14px; background: #0284c7; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #0369a1; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>💎 CJFS FREE FIRE TOP-UP (SG)</h2>
+
+    <div class="step">
+        <h3>១. បញ្ចូល Player ID (UID)</h3>
+        <input type="number" id="playerId" placeholder="ឧទាហរណ៍៖ 123456789" required>
+    </div>
+
+    <div class="step">
+        <h3>២. ជ្រើសរើសកញ្ចប់ពេជ្រ</h3>
+        <div class="grid" id="packages">
+            <div class="pkg" onclick="selectPkg(this, '100 Diamonds', '$1.00')">
+                <div>💎 100 Diamonds</div>
+                <div class="pkg-price">$1.00</div>
+            </div>
+            <div class="pkg" onclick="selectPkg(this, '310 Diamonds', '$3.00')">
+                <div>💎 310 Diamonds</div>
+                <div class="pkg-price">$3.00</div>
+            </div>
+            <div class="pkg" onclick="selectPkg(this, '520 Diamonds', '$5.00')">
+                <div>💎 520 Diamonds</div>
+                <div class="pkg-price">$5.00</div>
+            </div>
+            <div class="pkg" onclick="selectPkg(this, '1060 Diamonds', '$10.00')">
+                <div>💎 1060 Diamonds</div>
+                <div class="pkg-price">$10.00</div>
+            </div>
+            <div class="pkg" onclick="selectPkg(this, 'Weekly Membership', '$1.90')">
+                <div>🎟️ Weekly</div>
+                <div class="pkg-price">$1.90</div>
+            </div>
+            <div class="pkg" onclick="selectPkg(this, 'Monthly Membership', '$9.50')">
+                <div>👑 Monthly</div>
+                <div class="pkg-price">$9.50</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="step qr-box">
+        <h3>៣. ស្កេនបង់ប្រាក់តាម KHQR</h3>
+        <p style="font-size: 13px; color: #cbd5e1;">ចំនួនទឹកប្រាក់ត្រូវបង់៖ <strong id="selectedPrice" style="color:#4ade80;">$0.00</strong></p>
+        <img src="/khqr.png" alt="KHQR Payment">
+        <input type="text" id="transactionId" placeholder="បញ្ចូលលេខប្រតិបត្តិការ (Trx ID) ក្រោយពេលបាញ់រួច">
+    </div>
+
+    <button onclick="submitOrder()">បញ្ជាទិញឥឡូវនេះ</button>
+</div>
+
+<script>
+    let chosenPkg = '';
+    let chosenPrice = '';
+
+    function selectPkg(el, pkg, price) {
+        document.querySelectorAll('.pkg').forEach(p => p.classList.remove('active'));
+        el.classList.add('active');
+        chosenPkg = pkg;
+        chosenPrice = price;
+        document.getElementById('selectedPrice').innerText = price;
+    }
+
+    async function submitOrder() {
+        const playerId = document.getElementById('playerId').value.trim();
+        const transactionId = document.getElementById('transactionId').value.trim();
+
+        if (!playerId) return alert('សូមបញ្ចូល Player ID របស់អ្នក!');
+        if (!chosenPkg) return alert('សូមជ្រើសរើសកញ្ចប់ពេជ្រ!');
+
+        const res = await fetch('/api/order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ playerId, server: 'SG', packageItem: chosenPkg, price: chosenPrice, transactionId })
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert('✅ បញ្ជាទិញជោគជ័យ! លេខកូដវិក្កយបត្រ៖ ' + data.order.id);
+            document.getElementById('transactionId').value = '';
+        } else {
+            alert('❌ មានបញ្ហា៖ ' + data.message);
+        }
+    }
+</script>
+</body>
+</html>

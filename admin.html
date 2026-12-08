@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - CJFS Top-Up</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
+        .container { max-width: 900px; margin: auto; }
+        h2 { color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
+        table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; font-size: 14px; }
+        th { background: #0284c7; color: white; }
+        .btn { padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; }
+        .btn-done { background: #16a34a; }
+        .btn-reject { background: #dc2626; }
+        .btn-refresh { background: #475569; padding: 8px 14px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>
+        <span>🛠️ ផ្ទាំងគ្រប់គ្រងការបញ្ជាទិញ (Admin)</span>
+        <button class="btn btn-refresh" onclick="loadOrders()">🔄 ទាញទិន្នន័យថ្មី</button>
+    </h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ម៉ោង</th>
+                <th>Player ID</th>
+                <th>កញ្ចប់</th>
+                <th>តម្លៃ</th>
+                <th>លេខប្រតិបត្តិការ</th>
+                <th>ស្ថានភាព</th>
+                <th>សកម្មភាព</th>
+            </tr>
+        </thead>
+        <tbody id="orderTable"></tbody>
+    </table>
+</div>
+
+<script>
+    async function loadOrders() {
+        const res = await fetch('/api/orders');
+        const orders = await res.json();
+        const tbody = document.getElementById('orderTable');
+        tbody.innerHTML = orders.length ? '' : '<tr><td colspan="7" style="text-align:center;">មិនទាន់មានការបញ្ជាទិញនៅឡើយទេ</td></tr>';
+
+        orders.forEach(o => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${o.createdAt}</td>
+                    <td><strong>${o.playerId}</strong></td>
+                    <td>${o.packageItem}</td>
+                    <td style="color:#4ade80;">${o.price}</td>
+                    <td>${o.transactionId}</td>
+                    <td>${o.status}</td>
+                    <td>
+                        <button class="btn btn-done" onclick="updateStatus('${o.id}', 'បានបញ្ចូលរួច (Completed)')">✓ រួចរាល់</button>
+                        <button class="btn btn-reject" onclick="updateStatus('${o.id}', 'បដិសេធ (Rejected)')">✕ បដិសេធ</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    async function updateStatus(id, status) {
+        await fetch(`/api/orders/${id}/status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status })
+        });
+        loadOrders();
+    }
+
+    loadOrders();
+    setInterval(loadOrders, 10000);
+</script>
+</body>
+</html>
